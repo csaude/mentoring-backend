@@ -27,7 +27,6 @@ import org.slf4j.LoggerFactory;
  */
 @Secured(SecurityRule.IS_AUTHENTICATED)
 @Controller(RESTAPIMapping.EVALUATION_LOCATION)
-@Tag(name = "Mentorship")
 public class EvaluationLocationController extends BaseController {
 
     private final EvaluationLocationService service;
@@ -40,6 +39,7 @@ public class EvaluationLocationController extends BaseController {
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Operation(summary = "Return a list of all Evaluation Locations")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Get("/getAll")
     public HttpResponse<?> getAll(Pageable pageable) {
         try {
@@ -58,6 +58,7 @@ public class EvaluationLocationController extends BaseController {
 
     @Operation(summary = "Save Evaluation Location to the database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Post("/save")
     public HttpResponse<RestAPIResponse> create(@Body EvaluationLocationDTO dto, Authentication authentication) {
         EvaluationLocation location = new EvaluationLocation(dto);
@@ -70,6 +71,7 @@ public class EvaluationLocationController extends BaseController {
 
     @Operation(summary = "Get Evaluation Location from the database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Get("/{id}")
     public EvaluationLocationDTO findById(@PathVariable Long id) {
         EvaluationLocation location = service.findById(id).orElse(null);
@@ -78,6 +80,7 @@ public class EvaluationLocationController extends BaseController {
 
     @Operation(summary = "Update Evaluation Location in the database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Patch("/update")
     public HttpResponse<RestAPIResponse> update(@Body EvaluationLocationDTO dto, Authentication authentication) {
         EvaluationLocation location = service.findById(dto.getId()).orElse(null);
@@ -96,6 +99,7 @@ public class EvaluationLocationController extends BaseController {
 
     @Operation(summary = "Delete Evaluation Location from the database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Patch("/{id}")
     public EvaluationLocationDTO delete(@PathVariable Long id, Authentication authentication) {
         EvaluationLocation location = service.findById(id).orElse(null);
@@ -109,6 +113,7 @@ public class EvaluationLocationController extends BaseController {
 
     @Operation(summary = "Destroy Evaluation Location from the database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "EvaluationLocation")
     @Delete("/{id}")
     public EvaluationLocationDTO destroy(@PathVariable Long id, Authentication authentication) {
         EvaluationLocation location = service.findById(id).orElse(null);

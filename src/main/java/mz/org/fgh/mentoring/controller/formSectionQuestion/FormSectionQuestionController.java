@@ -32,7 +32,6 @@ import java.util.Optional;
 
 @Secured(SecurityRule.IS_AUTHENTICATED)
 @Controller(RESTAPIMapping.FORM_QUESTION_CONTROLLER)
-@Tag(name = "FormSectionQuestion", description = "Operations related to FormSectionQuestion")
 public class FormSectionQuestionController extends BaseController {
 
     @Inject
@@ -45,8 +44,9 @@ public class FormSectionQuestionController extends BaseController {
     public static final Logger LOG = LoggerFactory.getLogger(FormSectionQuestionController.class);
 
     @Operation(summary = "Retrieve paginated FormQuestions", description = "Fetches paginated FormQuestions using the Pageable object.")
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "FormSectionQuestion")
     @Get
     public HttpResponse<Page<FormSectionQuestionDTO>> getAll(@Nullable Pageable pageable) {
         LOG.debug("Searching paginated FormQuestions");
@@ -62,16 +62,18 @@ public class FormSectionQuestionController extends BaseController {
 
 
     @Operation(summary = "Find FormQuestion by ID", description = "Fetch a FormQuestion by its ID.")
-    @ApiResponse(responseCode = "200", description = "FormQuestion found")
+    @ApiResponse(responseCode = "200", description = "FormQuestion found", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "404", description = "FormQuestion not found")
+    @Tag(name = "FormSectionQuestion")
     @Get("/{id}")
     public Optional<FormSectionQuestion> findById(@PathVariable Long id) {
         return formSectionQuestionService.findById(id);
     }
 
     @Operation(summary = "Get paginated FormQuestions by Form ID", description = "Fetches paginated FormQuestions associated with a specific Form ID.")
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "FormSectionQuestion")
     @Get("/getByFormId")
     public HttpResponse<Page<FormSectionQuestionDTO>> findFormQuestionByFormId(@NonNull @QueryValue("formId") Long formId, @Nullable Pageable pageable) {
         LOG.debug("Searching paginated FormQuestions for formId: {}", formId);
@@ -86,8 +88,9 @@ public class FormSectionQuestionController extends BaseController {
 
 
     @Operation(summary = "Create a new FormQuestion", description = "Create a new FormQuestion in the system.")
-    @ApiResponse(responseCode = "201", description = "FormQuestion created successfully")
+    @ApiResponse(responseCode = "201", description = "FormQuestion created successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "FormSectionQuestion")
     @Post(consumes = MediaType.APPLICATION_JSON, produces = MediaType.APPLICATION_JSON)
     public FormSectionQuestion create(@Body FormSectionQuestion formSectionQuestion) {
         LOG.debug("Created FormQuestion {}", formSectionQuestion);
@@ -97,6 +100,7 @@ public class FormSectionQuestionController extends BaseController {
     @Operation(summary = "Remove a FormQuestion", description = "Inactivate or remove a specific FormQuestion.")
     @ApiResponse(responseCode = "204", description = "FormQuestion removed successfully")
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "FormSectionQuestion")
     @Patch("/remove")
     public void remove(@NonNull @QueryValue("formId") Long formId, @Body FormSectionQuestionDTO formQuestionDTO, Authentication authentication) {
         LOG.debug("Removing FormQuestion with formId: {}", formId);
@@ -104,16 +108,18 @@ public class FormSectionQuestionController extends BaseController {
     }
 
     @Operation(summary = "Get FormQuestions by Forms UUIDs", description = "Retrieve all FormQuestions associated with specific Form UUIDs.")
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "FormSectionQuestion")
     @Get("/getByFormsUuids")
     public List<FormSectionQuestionDTO> findFormQuestionByFormsUuids(@NonNull @QueryValue("formsUuids") List<String> formsUuids, @QueryValue("offset") Long offset, @QueryValue("limit") Long limit) {
         return listAsDtos(formSectionQuestionService.fetchByFormsUuids(formsUuids, offset, limit), FormSectionQuestionDTO.class);
     }
 
     @Operation(summary = "Get FormQuestions by Forms UUIDs with pagination", description = "Retrieve paginated FormQuestions associated with specific Forms UUIDs.")
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved FormQuestions", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "FormSectionQuestion")
     @Get("/getByFormsUuidsAndPageAndSize")
     public List<FormSectionQuestionDTO> findFormQuestionByFormsUuidsAndPageAndSize(@NonNull @QueryValue("formsUuids") List<String> formsUuids, @QueryValue("page") Long page, @QueryValue("size") Long size) {
         return listAsDtos(formSectionQuestionService.fetchByFormsUuidsAndPageAndSize(formsUuids, page, size), FormSectionQuestionDTO.class);

@@ -49,7 +49,7 @@ public class SectionController extends BaseController {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved sections", content = @Content(mediaType = MediaType.APPLICATION_JSON)),
             @ApiResponse(responseCode = "500", description = "Internal Server Error")
     })
-    @Tag(name = "Sections")
+    @Tag(name = "Section")
     @Get(produces = MediaType.APPLICATION_JSON)
     public HttpResponse<?> getAllSections() {
         try {
@@ -72,7 +72,7 @@ public class SectionController extends BaseController {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved section", content = @Content(mediaType = MediaType.APPLICATION_JSON)),
             @ApiResponse(responseCode = "404", description = "Section not found")
     })
-    @Tag(name = "Sections")
+    @Tag(name = "Section")
     @Get(uri = "/{id}", produces = MediaType.APPLICATION_JSON)
     public HttpResponse<?> getSectionById(@PathVariable Long id) {
         try {
@@ -96,7 +96,7 @@ public class SectionController extends BaseController {
             @ApiResponse(responseCode = "201", description = "Section successfully created", content = @Content(mediaType = MediaType.APPLICATION_JSON)),
             @ApiResponse(responseCode = "400", description = "Invalid request")
     })
-    @Tag(name = "Sections")
+    @Tag(name = "Section")
     @Post(consumes = MediaType.APPLICATION_JSON, produces = MediaType.APPLICATION_JSON)
     public HttpResponse<RestAPIResponse> createSection(@Valid @Body SectionDTO sectionDTO) {
         try {
@@ -120,7 +120,7 @@ public class SectionController extends BaseController {
             @ApiResponse(responseCode = "200", description = "Section successfully updated", content = @Content(mediaType = MediaType.APPLICATION_JSON)),
             @ApiResponse(responseCode = "404", description = "Section not found")
     })
-    @Tag(name = "Sections")
+    @Tag(name = "Section")
     @Put(uri = "/{id}", consumes = MediaType.APPLICATION_JSON, produces = MediaType.APPLICATION_JSON)
     public HttpResponse<?> updateSection(@PathVariable Long id, @Valid @Body SectionDTO sectionDTO) {
         try {
@@ -150,7 +150,7 @@ public class SectionController extends BaseController {
             @ApiResponse(responseCode = "204", description = "Section successfully deleted"),
             @ApiResponse(responseCode = "404", description = "Section not found")
     })
-    @Tag(name = "Sections")
+    @Tag(name = "Section")
     @Delete(uri = "/{id}")
     public HttpResponse<?> deleteSection(@PathVariable Long id) {
         try {

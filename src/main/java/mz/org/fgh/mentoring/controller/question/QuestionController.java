@@ -129,7 +129,9 @@ public class QuestionController extends BaseController {
         }
     }
 
-    @Operation(summary = "List or search questions areas (paginated)")
+    @Operation(summary = "List or search Questions by name (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Question")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -157,6 +159,8 @@ public class QuestionController extends BaseController {
     }
 
     @Operation(summary = "Create a new Question")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Question")
     @Post
     public HttpResponse<?> create(@Body QuestionDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -167,6 +171,8 @@ public class QuestionController extends BaseController {
     }
 
     @Operation(summary = "Update an existing Question")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Question")
     @Put
     public HttpResponse<?> update(@Body QuestionDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -177,6 +183,8 @@ public class QuestionController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a Question by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Question")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -185,6 +193,8 @@ public class QuestionController extends BaseController {
     }
 
     @Operation(summary = "Delete a Question by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Question")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid) {
         questionService.delete(uuid);

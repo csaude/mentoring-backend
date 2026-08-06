@@ -63,6 +63,8 @@ public class ProfessionalCategoryController extends BaseController {
 
 
     @Operation(summary = "List or search professional categories (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProfessionalCategory")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -90,6 +92,8 @@ public class ProfessionalCategoryController extends BaseController {
     }
 
     @Operation(summary = "Create a new ProfessionalCategory")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProfessionalCategory")
     @Post
     public HttpResponse<?> create(@Body ProfessionalCategoryDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("userUuid");
@@ -101,6 +105,8 @@ public class ProfessionalCategoryController extends BaseController {
 
 
     @Operation(summary = "Update an existing ProfessionalCategory")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProfessionalCategory")
     @Put
     public HttpResponse<?> update(@Body ProfessionalCategoryDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -111,6 +117,8 @@ public class ProfessionalCategoryController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a ProfessionalCategory by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProfessionalCategory")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         ProfessionalCategory updated = professionalCategoryService.updateLifeCycleStatus(uuid, dto.getLifeCycleStatus(), (String) authentication.getAttributes().get("useruuid"));
@@ -118,6 +126,8 @@ public class ProfessionalCategoryController extends BaseController {
     }
 
     @Operation(summary = "Delete a ProfessionalCategory by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProfessionalCategory")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid, Authentication authentication) {
         professionalCategoryService.delete(uuid);

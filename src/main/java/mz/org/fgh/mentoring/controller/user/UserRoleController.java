@@ -45,9 +45,9 @@ public class UserRoleController extends BaseController {
         return userRoleService.findAllUserRoles();
     }
   
-    @Operation(summary = "Update User from database")
+    @Operation(summary = "Assign (merge) a Role to a User")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "User")
+    @Tag(name = "UserRole")
     @Put("/merge")
     public HttpResponse<RestAPIResponse> merge (@QueryValue Long userId, @QueryValue Long roleId, Authentication authentication) {
         UserRole userRole = userRoleService.mergeUserRole(userId, roleId, (Long) authentication.getAttributes().get("userInfo"));

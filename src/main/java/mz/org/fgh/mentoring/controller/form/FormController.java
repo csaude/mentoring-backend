@@ -33,7 +33,6 @@ import java.util.Optional;
 
 @Secured(SecurityRule.IS_AUTHENTICATED)
 @Controller(RESTAPIMapping.FORM_CONTROLLER)
-@Tag(name = "Form", description = "Form API for managing forms")
 public class FormController {
 
     @Inject
@@ -47,8 +46,9 @@ public class FormController {
     public static final Logger LOG = LoggerFactory.getLogger(FormController.class);
 
     @Operation(summary = "Retrieve all forms with pagination", description = "Fetches all forms with pagination using the Pageable object.")
-    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully")
+    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request", content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = MentoringAPIError.class)))
+    @Tag(name = "Form")
     @Get("/form")
     public HttpResponse<?> getAll(@Nullable Pageable pageable) {
         try {
@@ -66,8 +66,9 @@ public class FormController {
 
 
     @Operation(summary = "Find form by ID", description = "Retrieves a specific form by its ID.")
-    @ApiResponse(responseCode = "200", description = "Form found")
+    @ApiResponse(responseCode = "200", description = "Form found", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "404", description = "Form not found")
+    @Tag(name = "Form")
     @Get("/getById/{id}")
     public HttpResponse<?> findById(@PathVariable("id") Long id) {
         try {
@@ -110,8 +111,9 @@ public class FormController {
 //    public verifyAndSetFormSectionUsage(FormSectionDTO)
 
     @Operation(summary = "Find forms by programmatic area UUID", description = "Retrieves forms associated with the given programmatic area UUID.")
-    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully")
+    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "Form")
     @Get("/programaticarea/{progrArea}")
     public HttpResponse<?> findFormByProgrammaticAreaUuid(@PathVariable("progrArea") String progrArea) {
         try {
@@ -127,8 +129,9 @@ public class FormController {
     }
 
     @Operation(summary = "Find forms by tutor UUID", description = "Retrieves forms associated with the given tutor UUID.")
-    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully")
+    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "Form")
     @Get("/getByTutorUuidd/{tutorUuid}")
     public HttpResponse<?> getByTutorUuidd(@PathVariable("tutorUuid") String tutorUuid) {
         try {
@@ -147,8 +150,9 @@ public class FormController {
     }
 
     @Operation(summary = "Find forms by a list of tutor UUIDs", description = "Retrieves forms associated with the given list of tutor UUIDs.")
-    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully")
+    @ApiResponse(responseCode = "200", description = "Forms retrieved successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "Form")
     @Get("/getByTutorUuids")
     public HttpResponse<?> getByTutorUuids(@QueryValue List<String> tutorUuids) {
         try {
@@ -168,8 +172,9 @@ public class FormController {
 
 
     @Operation(summary = "Save or update a form", description = "Saves a new form or updates an existing one.")
-    @ApiResponse(responseCode = "201", description = "Form saved or updated successfully")
+    @ApiResponse(responseCode = "201", description = "Form saved or updated successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "Form")
     @Post("/saveOrUpdate")
     public HttpResponse<?> saveOrUpdate(@NonNull @Body FormDTO formDTO, Authentication authentication) {
         try {
@@ -186,8 +191,9 @@ public class FormController {
     }
 
     @Operation(summary = "Update the form life cycle status", description = "Updates the life cycle status of a form.")
-    @ApiResponse(responseCode = "200", description = "Form status updated successfully")
+    @ApiResponse(responseCode = "200", description = "Form status updated successfully", content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @ApiResponse(responseCode = "400", description = "Bad request")
+    @Tag(name = "Form")
     @Patch("/changeLifeCicleStatus")
     public HttpResponse<?> changeLifeCicleStatus(@NonNull @Body FormDTO formDTO, Authentication authentication) {
         try {
@@ -206,7 +212,7 @@ public class FormController {
 
     @Operation(summary = "Delete a formSection")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "FormSection")
+    @Tag(name = "Form")
     @Delete("/{id}")
     public HttpResponse<?> deleteFormSection(@PathVariable("id") Long id) {
         try {

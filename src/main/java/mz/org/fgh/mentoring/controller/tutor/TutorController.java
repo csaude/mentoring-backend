@@ -91,16 +91,16 @@ public class TutorController extends BaseController {
         return tutorDTOS;
     }
 
-    @Operation(summary = "Return a list off all Tutor")
+    @Operation(summary = "Get a Tutor by the UUID of its associated Employee")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Mentor")
+    @Tag(name = "Tutor")
     @Get("/employee/{uuid}")
     public TutorDTO getTutorByEmployeeUuid(@PathVariable("uuid") String uuid) {
         return new TutorDTO(tutorService.getTutorByEmployeeUuid(uuid));
     }
-    @Operation(summary = "Return a list off all Tutor")
+    @Operation(summary = "Search Tutors by name, nuit, userId and/or phone number")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Mentor")
+    @Tag(name = "Tutor")
     @Get("/search")
     public List<TutorDTO> search(@Nullable @QueryValue("name") String name,
                                  @Nullable @QueryValue("nuit") Long nuit,
@@ -124,6 +124,9 @@ public class TutorController extends BaseController {
         return tutorDTOS;
     }
 
+    @Operation(summary = "Return a list of all Tutors (version 1, without pagination)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutor")
     @Get
     public List<TutorDTO> getAllV1() {
         LOG.debug("Searching tutors version 1");
@@ -140,6 +143,9 @@ public class TutorController extends BaseController {
         return tutorDTOS;
     }
 
+    @Operation(summary = "Get a Tutor by ID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutor")
     @Get("/{id}")
     public TutorDTO findTutorById(@PathVariable("id") Long id){
 
@@ -149,7 +155,7 @@ public class TutorController extends BaseController {
 
     @Operation(summary = "Save Mentor to database and generate correspondent user")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Mentor")
+    @Tag(name = "Tutor")
     @Post("/save")
     public HttpResponse<RestAPIResponse> create (@Body TutorDTO tutorDTO, Authentication authentication) {
         TutorProgrammaticArea tutorProgrammaticArea;
@@ -182,7 +188,7 @@ public class TutorController extends BaseController {
 
     @Operation(summary = "Update Mentor to database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Mentor")
+    @Tag(name = "Tutor")
     @Patch("/update")
     public HttpResponse<RestAPIResponse> update (@Body TutorDTO tutorDTO, Authentication authentication) {
         try {

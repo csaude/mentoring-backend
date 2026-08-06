@@ -54,16 +54,16 @@ public class HealthFacilityController extends BaseController {
     @Operation(summary = "Return a list off all HealthFacilities")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Secured(SecurityRule.IS_ANONYMOUS)
-    @Tag(name = "HealthFacilities")
+    @Tag(name = "HealthFacility")
     @Get("/getall")
     public List<HealthFacilityDTO> getAll(@Nullable @QueryValue("limit") Long limit ,
                                           @Nullable @QueryValue("offset") Long offset) {
         return this.healthFacilityService.getAll(limit, offset);
     }
 
-    @Operation(summary = "Return a list off all HealthFacilities")
+    @Operation(summary = "Return a list off all HealthFacilities for the given district UUIDs")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "HealthFacilities")
+    @Tag(name = "HealthFacility")
     @Get("/getByDistricts")
     public List<HealthFacilityDTO> getByDistricts(@QueryValue("uuids") List<String> uuids) {
         List<HealthFacility> healthFacilities =  this.healthFacilityService.getByDistricts(uuids);
@@ -77,9 +77,9 @@ public class HealthFacilityController extends BaseController {
         }
         return null;
     }
-    @Operation(summary = "Return a list off all HealthFacilities")
+    @Operation(summary = "Return a list off all HealthFacilities assigned to the specified Mentor")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "HealthFacilities")
+    @Tag(name = "HealthFacility")
     @Get("getAllOfMentor/{uuid}")
     public List<HealthFacilityDTO> getAllOfMentor(@NonNull @PathVariable("uuid") String uuid,
                                                   @Nullable @QueryValue("limit") Long limit ,
@@ -103,17 +103,19 @@ public class HealthFacilityController extends BaseController {
         return new HealthFacilityDTO( this.healthFacilityService.findById(id));
     }
 
-    @Operation(summary = "Return a list off all HealthFacilities")
+    @Operation(summary = "Return a paginated list off all HealthFacilities")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Secured(SecurityRule.IS_ANONYMOUS)
-    @Tag(name = "HealthFacilities")
+    @Tag(name = "HealthFacility")
     @Get("/getByPageAndSize")
     public Page<HealthFacilityDTO> getByPageAndSize(Pageable pageable) {
         return this.healthFacilityService.getByPageAndSize(pageable);
     }
 
 
-    @Operation(summary = "List or search health facilities (paginated)")
+    @Operation(summary = "List or search health facilities by name (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "HealthFacility")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -141,6 +143,8 @@ public class HealthFacilityController extends BaseController {
     }
 
     @Operation(summary = "Create a new HealthFacility")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "HealthFacility")
     @Post
     public HttpResponse<?> create(@Body HealthFacilityDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -150,6 +154,8 @@ public class HealthFacilityController extends BaseController {
 
 
     @Operation(summary = "Update an existing HealthFacility")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "HealthFacility")
     @Put
     public HttpResponse<?> update(@Body HealthFacilityDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -158,6 +164,8 @@ public class HealthFacilityController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a HealthFacility by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "HealthFacility")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -166,6 +174,8 @@ public class HealthFacilityController extends BaseController {
     }
 
     @Operation(summary = "Delete a HealthFacility by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "HealthFacility")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid) {
         healthFacilityService.delete(uuid);

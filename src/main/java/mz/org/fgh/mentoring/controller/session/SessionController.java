@@ -52,7 +52,7 @@ public class SessionController extends BaseController {
 
     @Operation(summary = "Get a report of total sessions performed, including by internal and external mentors")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Session Report")
+    @Tag(name = "Session")
     @Get("/report")
     public SessionReportDTO getSessionReport() {
         return sessionService.getSessionReport();

@@ -81,6 +81,9 @@ public class RondaController extends BaseController {
         return rondaDTOs;
     }
 
+    @Operation(summary = "Return a list of all Rondas without their associated mentors/mentees (legacy version)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Ronda")
     @Get
     public List<RondaDTO> getAllV1() {
         LOG.debug("Searching Rondas version 1");
@@ -146,6 +149,9 @@ public class RondaController extends BaseController {
 
 
 
+    @Operation(summary = "Get a Ronda by its numeric ID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Ronda")
     @Get("/{id}")
     public RondaDTO findRondaById(@PathVariable("id") Long id){
 
@@ -153,6 +159,9 @@ public class RondaController extends BaseController {
         return new RondaDTO(ronda);
     }
 
+    @Operation(summary = "Get a Ronda by its UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Ronda")
     @Get("/ronda/{uuid}")
     public RondaDTO findRondaByUuid(@PathVariable("uuid") String uuid){
 
@@ -169,7 +178,7 @@ public class RondaController extends BaseController {
         return rondas;
     }
 
-    @Operation(summary = "Saves a list of Rounds")
+    @Operation(summary = "Close a list of existing Rondas (batch update)")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Ronda")
     @Patch(
@@ -244,7 +253,7 @@ public class RondaController extends BaseController {
         }
     }
 
-    @Operation(summary = "update Ronda")
+    @Operation(summary = "Update an existing Ronda")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Ronda")
     @Patch(
@@ -270,7 +279,7 @@ public class RondaController extends BaseController {
     }
 
 
-    @Operation(summary = "delete Ronda")
+    @Operation(summary = "Delete a Ronda by UUID")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Ronda")
     @Delete(

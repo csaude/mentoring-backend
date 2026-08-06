@@ -55,12 +55,16 @@ public class UserController extends BaseController {
     @Inject
     private PasswordResetService passwordResetService;
 
+    @Operation(summary = "Retrieve a User by matching username and password credentials")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Get("/getByCredencials/{username}/{password}")
     public UserDTO findByCredencials(@PathVariable("username") String username, @PathVariable("password") String password) {
         return this.userService.getByCredentials(new User(username, password));
     }
 
 
+    @Operation(summary = "Return a paginated list of all Users")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "User")
     @Get("/getAll")
@@ -80,6 +84,7 @@ public class UserController extends BaseController {
 
     @Operation(summary = "Update an existing User")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Put
     public HttpResponse<?> update(@Body UserDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -91,6 +96,8 @@ public class UserController extends BaseController {
 
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Operation(summary = "Esqueceu a password - envia email de recuperação")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Post("/forgot-password")
     public HttpResponse<?> forgotPassword(@Body PasswordResetRequestDTO dto) {
         try {
@@ -110,6 +117,8 @@ public class UserController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a User by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid,
                                                  @Body LifeCycleStatusDTO dto,
@@ -122,6 +131,8 @@ public class UserController extends BaseController {
     }
 
     @Operation(summary = "Update User password")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Put("/{uuid}/password")
     public HttpResponse<?> updatePassword(@PathVariable String uuid,
                                           @Body UserPasswordDTO dto,
@@ -134,6 +145,8 @@ public class UserController extends BaseController {
     }
 
     @Operation(summary = "Delete a User by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid) {
         userService.delete(uuid);
@@ -227,6 +240,8 @@ public class UserController extends BaseController {
 
 
     @Operation(summary = "Search users with filters (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Get("/search")
     public HttpResponse<?> searchUser(@Nullable @QueryValue("query") String query,
                                       @Nullable Pageable pageable) {
@@ -250,6 +265,8 @@ public class UserController extends BaseController {
     }
 
     @Operation(summary = "Create a new User")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
     @Post
     public HttpResponse<?> create(@Body UserDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");

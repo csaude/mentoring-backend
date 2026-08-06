@@ -106,6 +106,8 @@ public class MenteeFlowHistoryController extends BaseController {
 
 
     @Operation(summary = "Criar novo histórico de progresso de mentorando")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "MenteeFlowHistory")
     @Post
     public HttpResponse<?> create(@Body MenteeFlowHistoryDTO dto, Authentication authentication) {
         try {
@@ -136,6 +138,8 @@ public class MenteeFlowHistoryController extends BaseController {
     }
 
     @Operation(summary = "Atualizar histórico existente de progresso de mentorando")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "MenteeFlowHistory")
     @Put
     public HttpResponse<?> update(@Body MenteeFlowHistoryDTO dto, Authentication authentication) {
         try {

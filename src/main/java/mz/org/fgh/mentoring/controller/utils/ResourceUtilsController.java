@@ -64,7 +64,7 @@ public class ResourceUtilsController extends BaseController {
 
     @Operation(summary = "Return a list off all QuestionType")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "QuestionType")
+    @Tag(name = "Utils")
     @Version(API_VERSION)
     @Get("/questiontypes")
     public List<QuestionTypeDTO> findAllQuestionType1(){
@@ -84,7 +84,7 @@ public class ResourceUtilsController extends BaseController {
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Operation(summary = "Return a list off all doors")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Door")
+    @Tag(name = "Utils")
     @Get("/doors")
     public List<DoorDTO> findAllDoors(){
         LOG.debug("Searching Doors...");
@@ -94,7 +94,7 @@ public class ResourceUtilsController extends BaseController {
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Operation(summary = "Return a list off all iterations types")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "IterationType")
+    @Tag(name = "Utils")
     @Get("/iterationTypes")
     public List<IterationTypeDTO> findAllIterationsTypes(){
         LOG.debug("Searching Iterations Types...");
@@ -104,7 +104,7 @@ public class ResourceUtilsController extends BaseController {
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Operation(summary = "Return a list off all times of day")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "TimeOfDay")
+    @Tag(name = "Utils")
     @Get("/timesOfDay")
     public List<TimeOfDayDTO> findAllTimesOfDay(){
         LOG.debug("Searching Times of Day...");

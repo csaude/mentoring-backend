@@ -43,6 +43,9 @@ public class SettingController extends BaseController {
 
 
     @Secured(SecurityRule.IS_ANONYMOUS)
+    @Operation(summary = "Health check endpoint to verify the API is reachable")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Setting")
     @Get("/check")
     public HttpResponse<RestAPIResponse> check(){
         return HttpResponse.ok();

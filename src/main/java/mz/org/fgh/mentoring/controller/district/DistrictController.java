@@ -50,7 +50,7 @@ public class DistrictController extends BaseController {
 
     @Operation(summary = "Return a list off all Districts")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Districts")
+    @Tag(name = "District")
     @Secured(SecurityRule.IS_ANONYMOUS)
     @Get("getall")
     public List<DistrictDTO> getAll(@Nullable @QueryValue("limit") Long limit ,
@@ -59,7 +59,9 @@ public class DistrictController extends BaseController {
     }
 
 
-    @Operation(summary = "List or search provinces (paginated)")
+    @Operation(summary = "List or search districts (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "District")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
