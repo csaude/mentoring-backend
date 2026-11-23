@@ -8,13 +8,17 @@ micronaut:
     enabled: true
   email:
     mailer:
-      defaultMailer: gmail
-      gmail:
-        host: smtp.gmail.com
-        port: 587
+      defaultMailer: smtp
+      smtp:
+        # CorreioGOV (MISAU): smtp.correio.gov.mz | 587 | STARTTLS
+        host: ${MENTORING_SMTP_HOST:smtp.correio.gov.mz}
+        port: ${MENTORING_SMTP_PORT:587}
         username: ${MENTORING_NOTIFICATION_EMAIL}
         password: ${MENTORING_NOTIFICATION_EMAIL_PASSWORD}
-        tls: true
+        tls: ${MENTORING_SMTP_TLS:true}
+        ssl: ${MENTORING_SMTP_SSL:false}
+        from-name: ${MENTORING_SMTP_FROM_NAME:`Mentoria - MISAU`}
+        timeout-ms: ${MENTORING_SMTP_TIMEOUT_MS:30000}
   router:
     static-resources:
       swagger:
