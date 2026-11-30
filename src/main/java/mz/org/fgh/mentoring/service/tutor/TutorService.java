@@ -20,7 +20,10 @@ import mz.org.fgh.mentoring.util.LifeCycleStatus;
 import mz.org.fgh.mentoring.util.Utilities;
 import mz.org.fgh.util.EmailSender;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
 import javax.transaction.Transactional;
+import java.math.BigInteger;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +51,9 @@ public class TutorService {
 
     @Inject
     private SettingService settings;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public TutorService(TutorRepository tutorRepository, UserRepository userRepository, TutorProgrammaticAreaRepository tutorProgrammaticAreaRepository, EmployeeService employeeService) {
         this.tutorRepository = tutorRepository;
@@ -180,6 +186,63 @@ public class TutorService {
         }
 
         return formDTOS;
+    }
+
+    /**
+     * Elimina definitivamente um mentor que ainda não tem dados na plataforma
+     * (sem mentorias, rondas, mentorandos associados ou recursos recomendados),
+     * juntamente com o seu utilizador e áreas/locais de actuação.
+     * O registo de funcionário só é eliminado se não estiver também associado a um mentorando.
+     */
+    @Transactional
+    public void deleteWithoutData(String uuid) {
+        Tutor tutor = findByUuid(uuid);
+        Long tutorId = tutor.getId();
+        Long employeeId = tutor.getEmployee().getId();
+
+        List<String> blockers = new ArrayList<>();
+        if (count("SELECT COUNT(*) FROM mentorships WHERE TUTOR_ID = :id", tutorId) > 0) blockers.add("mentorias");
+        if (count("SELECT COUNT(*) FROM ronda_mentor WHERE MENTOR_ID = :id", tutorId) > 0) blockers.add("rondas");
+        if (count("SELECT COUNT(*) FROM tutor_tutored WHERE TUTOR_ID = :id", tutorId) > 0) blockers.add("mentorandos associados");
+        if (count("SELECT COUNT(*) FROM session_recommended_resource WHERE tutor_id = :id", tutorId) > 0) blockers.add("recursos recomendados");
+        if (!blockers.isEmpty()) {
+            throw new IllegalStateException("Não é possível eliminar o mentor porque já tem dados na plataforma: "
+                    + String.join(", ", blockers) + ". Pode inactivá-lo em vez de eliminar.");
+        }
+
+        execute("DELETE FROM tutor_programmatic_area WHERE TUTOR_ID = :id", tutorId);
+        execute("DELETE FROM tutor_locations WHERE TUTOR_ID = :id", tutorId);
+        executeIfTableExists("tutor_internal_locations", "DELETE FROM tutor_internal_locations WHERE TUTOR_ID = :id", tutorId);
+        executeIfTableExists("TUTOR_PROGRAMATIC_AREA", "DELETE FROM TUTOR_PROGRAMATIC_AREA WHERE TUTOR_ID = :id", tutorId);
+
+        execute("DELETE FROM user_role WHERE user_id IN (SELECT ID FROM users WHERE EMPLOYEE_ID = :id)", employeeId);
+        execute("DELETE FROM users WHERE EMPLOYEE_ID = :id", employeeId);
+        execute("DELETE FROM tutors WHERE ID = :id", tutorId);
+
+        boolean employeeIsMentee = count("SELECT COUNT(*) FROM tutoreds WHERE EMPLOYEE_ID = :id", employeeId) > 0;
+        if (!employeeIsMentee) {
+            execute("DELETE FROM location WHERE EMPLOYEE_ID = :id", employeeId);
+            execute("DELETE FROM employee WHERE ID = :id", employeeId);
+        }
+        entityManager.clear();
+    }
+
+    private long count(String sql, Long id) {
+        Object result = entityManager.createNativeQuery(sql).setParameter("id", id).getSingleResult();
+        return result instanceof Number ? ((Number) result).longValue() : new BigInteger(result.toString()).longValue();
+    }
+
+    private void execute(String sql, Long id) {
+        entityManager.createNativeQuery(sql).setParameter("id", id).executeUpdate();
+    }
+
+    private void executeIfTableExists(String table, String sql, Long id) {
+        Object exists = entityManager.createNativeQuery(
+                "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t")
+                .setParameter("t", table).getSingleResult();
+        if (((Number) exists).longValue() > 0) {
+            execute(sql, id);
+        }
     }
 
     public Tutor findByUuid(String uuid) {

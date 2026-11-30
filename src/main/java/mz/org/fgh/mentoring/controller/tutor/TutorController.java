@@ -8,6 +8,7 @@ import io.micronaut.http.HttpStatus;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.Body;
 import io.micronaut.http.annotation.Controller;
+import io.micronaut.http.annotation.Delete;
 import io.micronaut.http.annotation.Get;
 import io.micronaut.http.annotation.Patch;
 import io.micronaut.http.annotation.PathVariable;
@@ -206,6 +207,26 @@ public class TutorController extends BaseController {
             return HttpResponse.ok(SuccessResponse.messageOnly("Credenciais reenviadas para " + user.getEmployee().getEmail()));
         } catch (Exception e) {
             LOG.error("Erro ao reenviar credenciais do mentor {}: {}", uuid, e.getMessage());
+            return HttpResponse.badRequest().body(MentoringAPIError.builder()
+                    .status(HttpStatus.BAD_REQUEST.getCode())
+                    .error(e.getLocalizedMessage())
+                    .message(e.getMessage()).build());
+        }
+    }
+
+    @Operation(summary = "Delete Mentor without data",
+            description = "Elimina definitivamente um mentor (e o respectivo utilizador) que ainda não tem dados na plataforma: "
+                    + "sem mentorias, rondas, mentorandos associados ou recursos recomendados.")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutor")
+    @Delete("/{uuid}")
+    public HttpResponse<?> delete(@PathVariable("uuid") String uuid) {
+        try {
+            tutorService.deleteWithoutData(uuid);
+            LOG.info("Mentor {} eliminado", uuid);
+            return HttpResponse.ok(SuccessResponse.messageOnly("Mentor eliminado com sucesso"));
+        } catch (Exception e) {
+            LOG.error("Erro ao eliminar mentor {}: {}", uuid, e.getMessage());
             return HttpResponse.badRequest().body(MentoringAPIError.builder()
                     .status(HttpStatus.BAD_REQUEST.getCode())
                     .error(e.getLocalizedMessage())
