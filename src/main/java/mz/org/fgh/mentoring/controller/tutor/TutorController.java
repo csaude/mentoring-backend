@@ -33,6 +33,8 @@ import mz.org.fgh.mentoring.repository.programaticarea.ProgramaticAreaRepository
 import mz.org.fgh.mentoring.repository.user.UserRepository;
 import mz.org.fgh.mentoring.service.programaticarea.ProgramaticAreaService;
 import mz.org.fgh.mentoring.service.tutor.TutorService;
+import mz.org.fgh.mentoring.service.user.UserService;
+import mz.org.fgh.mentoring.api.SuccessResponse;
 import mz.org.fgh.mentoring.service.tutorprogrammaticarea.TutorProgrammaticAreaService;
 import mz.org.fgh.mentoring.util.LifeCycleStatus;
 import mz.org.fgh.mentoring.util.Utilities;
@@ -51,6 +53,9 @@ public class TutorController extends BaseController {
 
     @Inject
     private TutorService tutorService;
+
+    @Inject
+    private UserService userService;
 
     @Inject
     private ProgramaticAreaRepository programaticAreaRepository;
@@ -179,6 +184,28 @@ public class TutorController extends BaseController {
             return HttpResponse.created(new TutorDTO(tutor));
         } catch (Exception e) {
             LOG.error(e.getMessage());
+            return HttpResponse.badRequest().body(MentoringAPIError.builder()
+                    .status(HttpStatus.BAD_REQUEST.getCode())
+                    .error(e.getLocalizedMessage())
+                    .message(e.getMessage()).build());
+        }
+    }
+
+    @Operation(summary = "Resend Mentor access credentials",
+            description = "Gera uma nova senha temporária para o utilizador do mentor e reenvia as credenciais por e-mail. "
+                    + "Útil quando o envio falhou no momento do registo.")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutor")
+    @Post("/{uuid}/resend-credentials")
+    public HttpResponse<?> resendCredentials(@PathVariable("uuid") String uuid, Authentication authentication) {
+        try {
+            Tutor tutor = tutorService.findByUuid(uuid);
+            String updatedByUuid = (String) authentication.getAttributes().get("useruuid");
+            User user = userService.resendCredentials(tutor.getEmployee(), updatedByUuid);
+            LOG.info("Credenciais reenviadas para o mentor {} (utilizador {})", uuid, user.getUsername());
+            return HttpResponse.ok(SuccessResponse.messageOnly("Credenciais reenviadas para " + user.getEmployee().getEmail()));
+        } catch (Exception e) {
+            LOG.error("Erro ao reenviar credenciais do mentor {}: {}", uuid, e.getMessage());
             return HttpResponse.badRequest().body(MentoringAPIError.builder()
                     .status(HttpStatus.BAD_REQUEST.getCode())
                     .error(e.getLocalizedMessage())

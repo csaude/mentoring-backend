@@ -144,6 +144,20 @@ public class UserController extends BaseController {
         );
     }
 
+    @Operation(summary = "Resend access credentials",
+            description = "Gera uma nova senha temporária e reenvia as credenciais de acesso para o e-mail do utilizador.")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "User")
+    @Secured(SecurityRule.IS_AUTHENTICATED)
+    @Post("/{uuid}/resend-credentials")
+    public HttpResponse<?> resendCredentials(@PathVariable String uuid, Authentication authentication) {
+        String updatedByUuid = (String) authentication.getAttributes().get("useruuid");
+        User user = userService.resendCredentials(uuid, updatedByUuid);
+        return HttpResponse.ok(
+                SuccessResponse.messageOnly("Credenciais reenviadas para " + user.getEmployee().getEmail())
+        );
+    }
+
     @Operation(summary = "Delete a User by UUID")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "User")
