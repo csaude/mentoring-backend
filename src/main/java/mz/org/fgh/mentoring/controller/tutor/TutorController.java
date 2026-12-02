@@ -25,6 +25,7 @@ import jakarta.inject.Inject;
 import mz.org.fgh.mentoring.api.RestAPIResponse;
 import mz.org.fgh.mentoring.base.BaseController;
 import mz.org.fgh.mentoring.dto.tutor.TutorDTO;
+import mz.org.fgh.mentoring.dto.tutor.TutorInternalLocationDTO;
 import mz.org.fgh.mentoring.entity.programaticarea.ProgrammaticArea;
 import mz.org.fgh.mentoring.entity.tutor.Tutor;
 import mz.org.fgh.mentoring.entity.tutorprogramaticarea.TutorProgrammaticArea;
@@ -33,6 +34,7 @@ import mz.org.fgh.mentoring.error.MentoringAPIError;
 import mz.org.fgh.mentoring.repository.programaticarea.ProgramaticAreaRepository;
 import mz.org.fgh.mentoring.repository.user.UserRepository;
 import mz.org.fgh.mentoring.service.programaticarea.ProgramaticAreaService;
+import mz.org.fgh.mentoring.service.tutor.TutorInternalLocationService;
 import mz.org.fgh.mentoring.service.tutor.TutorService;
 import mz.org.fgh.mentoring.service.user.UserService;
 import mz.org.fgh.mentoring.api.SuccessResponse;
@@ -70,6 +72,9 @@ public class TutorController extends BaseController {
     @Inject
     private UserRepository userRepository;
 
+    @Inject
+    private TutorInternalLocationService tutorInternalLocationService;
+
     public TutorController() {
     }
 
@@ -92,7 +97,17 @@ public class TutorController extends BaseController {
         }
 
         for (Tutor tutor : tutors){
-            tutorDTOS.add(new TutorDTO(tutor));
+            TutorDTO dto = new TutorDTO(tutor);
+
+            tutorInternalLocationService
+                    .findActiveByTutorUuid(tutor.getUuid())
+                    .ifPresent(il ->
+                            dto.setInternalLocationDTO(
+                                    new TutorInternalLocationDTO(il)
+                            )
+                    );
+
+            tutorDTOS.add(dto);
         }
         return tutorDTOS;
     }
@@ -102,7 +117,19 @@ public class TutorController extends BaseController {
     @Tag(name = "Tutor")
     @Get("/employee/{uuid}")
     public TutorDTO getTutorByEmployeeUuid(@PathVariable("uuid") String uuid) {
-        return new TutorDTO(tutorService.getTutorByEmployeeUuid(uuid));
+
+        Tutor tutor = tutorService.getTutorByEmployeeUuid(uuid);
+        TutorDTO dto = new TutorDTO(tutor);
+
+        tutorInternalLocationService
+                .findActiveByTutorUuid(tutor.getUuid())
+                .ifPresent(il ->
+                        dto.setInternalLocationDTO(
+                                new TutorInternalLocationDTO(il)
+                        )
+                );
+
+        return dto;
     }
     @Operation(summary = "Search Tutors by name, nuit, userId and/or phone number")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
@@ -118,15 +145,35 @@ public class TutorController extends BaseController {
 
         tutors =  tutorService.search(name, nuit, userId, phoneNumber);
 
+        tutors.forEach(tutor -> {
+            if (tutor != null && tutor.getEmployee() != null && tutor.getEmployee().getLocations() != null) {
+                tutor.getEmployee().getLocations().removeIf(
+                        location -> location.getLifeCycleStatus().equals(LifeCycleStatus.INACTIVE)
+                );
+            }
+        });
 
-        for (Tutor tutor : tutors){
+
+        for (Tutor tutor : tutors) {
             List<TutorProgrammaticArea> tutorProgrammaticAreas = tutorProgrammaticAreaService.fetchAllTutorProgrammaticAreas(tutor.getId());
             tutor.setTutorProgrammaticAreas(tutorProgrammaticAreas);
             for (TutorProgrammaticArea t: tutor.getTutorProgrammaticAreas()) {
                 t.setProgrammaticArea(programmaticAreaService.getProgrammaticAreaById(t.getProgrammaticArea().getId()));
             }
-            tutorDTOS.add(new TutorDTO(tutor));
+
+            TutorDTO dto = new TutorDTO(tutor);
+
+            tutorInternalLocationService
+                    .findActiveByTutorUuid(tutor.getUuid())
+                    .ifPresent(il ->
+                            dto.setInternalLocationDTO(
+                                    new TutorInternalLocationDTO(il)
+                            )
+                    );
+
+            tutorDTOS.add(dto);
         }
+
         return tutorDTOS;
     }
 
@@ -143,9 +190,21 @@ public class TutorController extends BaseController {
         tutors = tutorService.findAll();
 
         if (!Utilities.listHasElements((ArrayList<?>) tutors)) return null;
-        for(Tutor tutor : tutors){
-            tutorDTOS.add(new TutorDTO(tutor));
+
+        for (Tutor tutor : tutors){
+            TutorDTO dto = new TutorDTO(tutor);
+
+            tutorInternalLocationService
+                    .findActiveByTutorUuid(tutor.getUuid())
+                    .ifPresent(il ->
+                            dto.setInternalLocationDTO(
+                                    new TutorInternalLocationDTO(il)
+                            )
+                    );
+
+            tutorDTOS.add(dto);
         }
+
         return tutorDTOS;
     }
 
@@ -169,6 +228,18 @@ public class TutorController extends BaseController {
         try {
             Tutor tutor = new Tutor(tutorDTO);
             tutor = this.tutorService.create(tutor, user.getId());
+
+            if (tutorDTO.getInternalLocationDTO() != null) {
+                tutorInternalLocationService.assignInternalLocation(
+                        tutor.getUuid(),
+                        tutorDTO.getInternalLocationDTO()
+                                .getHealthFacilityDTO()
+                                .getUuid(),
+                        user
+                );
+            }
+
+
             List<ProgrammaticArea> programmaticAreas = programaticAreaRepository.findAll();
 
             for (ProgrammaticArea programmaticArea: programmaticAreas) {
@@ -240,16 +311,28 @@ public class TutorController extends BaseController {
     @Patch("/update")
     public HttpResponse<RestAPIResponse> update (@Body TutorDTO tutorDTO, Authentication authentication) {
         try {
+            User user = userRepository.findById((Long) authentication.getAttributes().get("userInfo")).get();
+
             Tutor tutor = new Tutor(tutorDTO);
-            tutor = this.tutorService.update(tutor, (Long) authentication.getAttributes().get("userInfo"));
-            LOG.info("Updated mentor {}", tutor);
+            tutor = this.tutorService.update(tutor, user.getId());
+            if (tutorDTO.getInternalLocationDTO() != null) {
+                tutorInternalLocationService.changeInternalLocation(
+                        tutor.getUuid(),
+                        tutorDTO.getInternalLocationDTO().getHealthFacilityDTO().getId(),
+                        user
+                );
+            }
+
             return HttpResponse.ok().body(new TutorDTO(tutor));
         } catch (Exception e) {
             LOG.error(e.getMessage());
-            return HttpResponse.badRequest().body(MentoringAPIError.builder()
-                    .status(HttpStatus.BAD_REQUEST.getCode())
-                    .error(e.getLocalizedMessage())
-                    .message(e.getMessage()).build());
+            return HttpResponse.badRequest().body(
+                    MentoringAPIError.builder()
+                            .status(HttpStatus.BAD_REQUEST.getCode())
+                            .error(e.getLocalizedMessage())
+                            .message(e.getMessage()).build()
+            );
         }
     }
+
 }
