@@ -340,6 +340,47 @@ public class UserService {
         userRepository.update(user);
     }
 
+    /**
+     * Gera uma nova senha temporária para o utilizador e reenvia as credenciais por e-mail.
+     * A senha original não pode ser reenviada porque só é guardada cifrada.
+     * Se o envio do e-mail falhar, a transacção é revertida e a senha anterior mantém-se.
+     */
+    @Transactional
+    public User resendCredentials(User user, String updatedByUuid) {
+        if (user.getEmployee() == null || user.getEmployee().getEmail() == null || user.getEmployee().getEmail().isBlank()) {
+            throw new IllegalArgumentException("O utilizador não tem e-mail registado.");
+        }
+
+        String password = Utilities.generateRandomPassword(8);
+        user.setPassword(Utilities.encryptPassword(password, user.getSalt()));
+        user.setShouldResetPassword(true);
+        user.setUpdatedBy(updatedByUuid);
+        user.setUpdatedAt(DateUtils.getCurrentDate());
+        User updated = userRepository.update(user);
+
+        try {
+            emailSender.sendEmailToUser(updated, password, settings.get(SERVER_BASE_URL, "https://mentdev.csaude.org.mz"));
+        } catch (Exception e) {
+            LOG.error("Falha ao reenviar credenciais para o utilizador {}", user.getUsername(), e);
+            throw new RuntimeException("Não foi possível enviar o e-mail com as credenciais: " + e.getMessage(), e);
+        }
+        return updated;
+    }
+
+    @Transactional
+    public User resendCredentials(String userUuid, String updatedByUuid) {
+        User user = userRepository.findByUuid(userUuid)
+                .orElseThrow(() -> new NoSuchElementException("Utilizador não encontrado"));
+        return resendCredentials(user, updatedByUuid);
+    }
+
+    @Transactional
+    public User resendCredentials(Employee employee, String updatedByUuid) {
+        User user = userRepository.findByEmployee(employee)
+                .orElseThrow(() -> new NoSuchElementException("Utilizador não encontrado para este mentor"));
+        return resendCredentials(user, updatedByUuid);
+    }
+
     public User getSystemUser() {
         return userRepository.findByUsername("system")
                 .orElseThrow(() -> new IllegalStateException("System user not found"));

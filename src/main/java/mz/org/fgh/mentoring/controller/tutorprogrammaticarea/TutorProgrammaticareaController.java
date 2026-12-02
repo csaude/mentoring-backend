@@ -61,6 +61,9 @@ public class TutorProgrammaticareaController extends BaseController {
         }
     }
 
+    @Operation(summary = "Update an existing TutorProgrammaticArea")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "TutorProgrammaticArea")
     @Patch(consumes = MediaType.APPLICATION_JSON, produces = MediaType.APPLICATION_JSON)
     public TutorProgrammaticArea update(@Body TutorProgrammaticArea tutorProgrammaticArea, Authentication authentication){
         return this.tutorProgrammaticAreaService.update(tutorProgrammaticArea, (Long) authentication.getAttributes().get("userInfo"));
@@ -68,7 +71,7 @@ public class TutorProgrammaticareaController extends BaseController {
 
     @Operation(summary = "Return a list off all TutorProgrammaticarea")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "TutorProgrammaticarea")
+    @Tag(name = "TutorProgrammaticArea")
     @Get("/all")
     public List<TutorProgrammaticAreaDTO> getAll() {
         return tutorProgrammaticAreaService.findAllTutorProgrammaticAreas();
@@ -76,7 +79,7 @@ public class TutorProgrammaticareaController extends BaseController {
 
     @Operation(summary = "Return a list off all TutorProgrammaticarea of a given Mentor")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "TutorProgrammaticarea")
+    @Tag(name = "TutorProgrammaticArea")
     @Get("/getByTutorUuidd/{tutorUuid}")
     public List<TutorProgrammaticAreaDTO> getByTutorUuidd(@PathVariable("tutorUuid") String tutorUuid) {
         return listAsDtos(tutorProgrammaticAreaService.getByTutorUuidd(tutorUuid), TutorProgrammaticAreaDTO.class);
@@ -92,7 +95,7 @@ public class TutorProgrammaticareaController extends BaseController {
 
     @Operation(summary = "Get TutorProgrammaticarea from database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "TutorProgrammaticarea")
+    @Tag(name = "TutorProgrammaticArea")
     @Get("/{id}")
     public TutorProgrammaticAreaDTO findTutorProgrammaticareaById(@PathVariable("id") Long id){
 

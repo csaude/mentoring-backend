@@ -32,7 +32,9 @@ public class CareerController extends BaseController {
     private CareerTypeService careerTypeService;
 
     @Secured(SecurityRule.IS_ANONYMOUS)
+    @Operation(summary = "Return a list off all Careers")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Career")
     @Get("/getall")
     public List<CareerDTO> getAll(@Nullable @QueryValue("limit") Long limit ,
                                   @Nullable @QueryValue("offset") Long offset) {
@@ -50,15 +52,18 @@ public class CareerController extends BaseController {
     }
 
     @Secured(SecurityRule.IS_ANONYMOUS)
-    @Operation(summary = "Return a list off all Cabinets")
+    @Operation(summary = "Return a list off all Career Types")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Cabinet")
+    @Tag(name = "Career")
     @Get("/careertypes/getall")
     public List<CareerTypeDTO> getCareerTypes(@Nullable @QueryValue("limit") Long limit ,
                                               @Nullable @QueryValue("offset") Long offset) {
         return this.careerTypeService.findAllCareerTypes(limit, offset);
     }
 
+    @Operation(summary = "Create a new Career")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Career")
     @Post(
             consumes = MediaType.APPLICATION_JSON,
             produces = MediaType.APPLICATION_JSON

@@ -15,6 +15,10 @@ import io.micronaut.security.authentication.Authentication;
 import io.micronaut.security.rules.SecurityRule;
 import io.micronaut.security.token.jwt.generator.JwtTokenGenerator;
 import io.micronaut.security.token.jwt.render.AccessRefreshToken;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.inject.Inject;
 import mz.org.fgh.mentoring.entity.user.RefreshTokenEntity;
 import mz.org.fgh.mentoring.entity.user.User;
@@ -47,6 +51,9 @@ public class AuthController {
      * Endpoint to refresh JWT tokens.
      */
 
+    @Operation(summary = "Exchange a valid refresh token for a new access token and refresh token")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Auth")
     @Post("/refresh")
     @Produces(MediaType.APPLICATION_JSON)
     public Publisher<AccessRefreshToken> refreshAccessToken(@Body String body) {

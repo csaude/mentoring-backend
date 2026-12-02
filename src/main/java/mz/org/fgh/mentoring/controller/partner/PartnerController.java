@@ -76,6 +76,8 @@ public class PartnerController extends BaseController {
 
 
     @Operation(summary = "List or search partners (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Partner")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -103,6 +105,8 @@ public class PartnerController extends BaseController {
     }
 
     @Operation(summary = "Create a new Partner")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Partner")
     @Post
     public HttpResponse<?> create(@Body PartnerDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -113,6 +117,8 @@ public class PartnerController extends BaseController {
     }
 
     @Operation(summary = "Update an existing Partner")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Partner")
     @Put
     public HttpResponse<?> update(@Body PartnerDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -123,6 +129,8 @@ public class PartnerController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a Partner by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Partner")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -131,6 +139,8 @@ public class PartnerController extends BaseController {
     }
 
     @Operation(summary = "Delete a Partner by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Partner")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");

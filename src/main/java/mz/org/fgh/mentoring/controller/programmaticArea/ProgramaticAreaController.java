@@ -43,7 +43,7 @@ public class ProgramaticAreaController extends BaseController {
 
     @Operation(summary = "Return a list off all ProgramaticArea")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "ProgramaticArea")
+    @Tag(name = "ProgrammaticArea")
     @Get("/getAll")
     @Secured(SecurityRule.IS_ANONYMOUS)
     public HttpResponse<?> getAll(
@@ -72,6 +72,8 @@ public class ProgramaticAreaController extends BaseController {
     }
 
     @Operation(summary = "List or search programatic areas (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProgrammaticArea")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -99,6 +101,8 @@ public class ProgramaticAreaController extends BaseController {
     }
 
     @Operation(summary = "Create a new ProgrammaticArea")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProgrammaticArea")
     @Post
     public HttpResponse<?> create(@Body ProgrammaticAreaDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -109,6 +113,8 @@ public class ProgramaticAreaController extends BaseController {
     }
 
     @Operation(summary = "Update an existing ProgrammaticArea")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProgrammaticArea")
     @Put
     public HttpResponse<?> update(@Body ProgrammaticAreaDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -119,6 +125,8 @@ public class ProgramaticAreaController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a ProgrammaticArea by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProgrammaticArea")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -127,6 +135,8 @@ public class ProgramaticAreaController extends BaseController {
     }
 
     @Operation(summary = "Delete a ProgrammaticArea by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "ProgrammaticArea")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid, Authentication authentication) {
         programaticAreaService.delete(uuid);

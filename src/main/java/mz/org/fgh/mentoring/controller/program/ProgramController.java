@@ -44,7 +44,9 @@ public class ProgramController extends BaseController {
         this.programService = programService;
     }
 
-    @Operation(summary = "List or search programs (paginated)")
+    @Operation(summary = "List or search Programs by name (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Program")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -102,7 +104,9 @@ public class ProgramController extends BaseController {
         return new ProgramDTO(program);
     }
 
-    @Operation(summary = "Delete a group by UUID")
+    @Operation(summary = "Delete a Program by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Program")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid) {
         programService.delete(uuid);
@@ -110,6 +114,8 @@ public class ProgramController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a program by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Program")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid, @Body LifeCycleStatusDTO dto, Authentication authentication) {
         Program updatedGroup = programService.updateLifeCycleStatus(uuid, dto.getLifeCycleStatus(), (String) authentication.getAttributes().get("useruuid"));
@@ -117,6 +123,8 @@ public class ProgramController extends BaseController {
     }
 
     @Operation(summary = "Update an existing Program")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Program")
     @Put
     public HttpResponse<?> update(@Body ProgramDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -127,6 +135,8 @@ public class ProgramController extends BaseController {
     }
 
     @Operation(summary = "Create a new Program")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Program")
     @Post
     public HttpResponse<?> create(@Body ProgramDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("userUuid");

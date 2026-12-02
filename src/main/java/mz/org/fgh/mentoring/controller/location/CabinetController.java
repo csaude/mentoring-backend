@@ -48,6 +48,8 @@ public class CabinetController extends BaseController {
     }
 
     @Operation(summary = "List or search Cabinets (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Cabinet")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
@@ -75,6 +77,8 @@ public class CabinetController extends BaseController {
     }
 
     @Operation(summary = "Create a new Cabinet")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Cabinet")
     @Post
     public HttpResponse<?> create(@Body CabinetDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -85,6 +89,8 @@ public class CabinetController extends BaseController {
     }
 
     @Operation(summary = "Update an existing Cabinet")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Cabinet")
     @Put
     public HttpResponse<?> update(@Body CabinetDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -95,6 +101,8 @@ public class CabinetController extends BaseController {
     }
 
     @Operation(summary = "Activate or deactivate a Cabinet by changing its LifeCycleStatus")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Cabinet")
     @Put("/{uuid}/status")
     public HttpResponse<?> updateLifeCycleStatus(@PathVariable String uuid,
                                                  @Body LifeCycleStatusDTO dto,
@@ -105,6 +113,8 @@ public class CabinetController extends BaseController {
     }
 
     @Operation(summary = "Delete a Cabinet by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Cabinet")
     @Delete("/{uuid}")
     public HttpResponse<?> delete(@PathVariable String uuid, Authentication authentication) {
         cabinetService.delete(uuid);

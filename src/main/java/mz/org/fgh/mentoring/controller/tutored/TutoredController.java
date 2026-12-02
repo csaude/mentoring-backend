@@ -56,14 +56,18 @@ public class TutoredController extends BaseController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TutoredController.class);
 
+    @Operation(summary = "Return a paginated list of all Tutored (mentees) using offset/limit")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Get("/{offset}/{limit}")
     public List<TutoredDTO> getAll(@PathVariable("offset") long offset, @PathVariable("limit") long limit) {
         List<TutoredDTO> tutoredDTOS = tutoredService.findAll(offset, limit);
         return tutoredDTOS;
     }
 
+    @Operation(summary = "Return a list of Tutored belonging to health facility with id 4")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Get("/tutoreds")
     public List<TutoredDTO> getTutoredAll() {
         List<TutoredDTO> tutoredDTOs = new ArrayList<>();
@@ -72,6 +76,7 @@ public class TutoredController extends BaseController {
         return tutoredDTOs;
     }
 
+    @Operation(summary = "Return Tutored matching a list of UUIDs, paginated by offset/limit")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Tutored")
     @Get("/getTutoreds")
@@ -84,6 +89,9 @@ public class TutoredController extends BaseController {
         }
     }
 
+    @Operation(summary = "Return Tutored assigned to a Tutor, identified by the tutor's user UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Get("/tutor/{tutorUuid}")
     public List<TutoredDTO> getTutoredByTutorUuid(@PathVariable("tutorUuid") String tutorUuid){
 
@@ -92,6 +100,7 @@ public class TutoredController extends BaseController {
         return tutoredDTOS;
     }
 
+    @Operation(summary = "Return Tutored matching a given UUID")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Tutored")
     @Get("/tutored/{uuid}")
@@ -101,8 +110,9 @@ public class TutoredController extends BaseController {
         return tutoredDTOS;
     }
 
+    @Operation(summary = "Search Tutored by user id with optional filters (nuit, name, phone number)")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "mentorados")
+    @Tag(name = "Tutored")
     @Get("/search")
     public List<TutoredDTO> searchTutored(@NonNull @QueryValue("userId") Long userId,
                                           @Nullable @QueryValue("nuit") Long nuit,
@@ -119,7 +129,7 @@ public class TutoredController extends BaseController {
 
     @Deprecated
     @Operation(summary = "Save Mentorados to database")
-    @Tag(name = "mentorados")
+    @Tag(name = "Tutored")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Patch("/update")
     public HttpResponse<RestAPIResponse> updateTutored(@Body TutoredDTO tutoredDTO , Authentication authentication){
@@ -136,6 +146,8 @@ public class TutoredController extends BaseController {
     }
 
     @Operation(summary = "Update an existing mentee")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Put
     public HttpResponse<?> update(@Body TutoredDTO dto, Authentication authentication) {
         String userUuid = (String) authentication.getAttributes().get("useruuid");
@@ -152,7 +164,7 @@ public class TutoredController extends BaseController {
 
     @Operation(summary = "Save Mentee to database")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
-    @Tag(name = "Mentee")
+    @Tag(name = "Tutored")
     @Post("/save")
     public HttpResponse<RestAPIResponse> create (@Body TutoredDTO dto, Authentication auth) {
         try {
@@ -186,6 +198,8 @@ public class TutoredController extends BaseController {
     @Operation(summary = "Batch update mentees to database")
     @ApiResponse(responseCode = "200", description = "Mentee updated successfully")
     @ApiResponse(responseCode = "400", description = "Invalid data provided")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Patch("/batch-update")
     public HttpResponse<RestAPIResponse> updateTutoredBatch(
             @Body List<TutoredDTO> tutoredDTOs, 
@@ -211,6 +225,8 @@ public class TutoredController extends BaseController {
     }
 
     @Operation(summary = "Get mentee by UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Get("/{uuid}")
     public HttpResponse<?> findById(@PathVariable String uuid) {
         Optional<Tutored> optional = tutoredService.findOptionalByUuid(uuid);
@@ -220,6 +236,8 @@ public class TutoredController extends BaseController {
     }
 
     @Operation(summary = "List or search Mentees (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Tutored")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("uuids") List<String> uuids,
                                         @Nullable Pageable pageable) {

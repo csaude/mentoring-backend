@@ -3,6 +3,7 @@ package mz.org.fgh.mentoring.controller.answer;
 import io.micronaut.core.version.annotation.Version;
 import io.micronaut.http.MediaType;
 import io.micronaut.http.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,6 +31,7 @@ public class AnswerController {
     public static final Logger LOG = LoggerFactory
             .getLogger(AnswerController.class);
 
+    @Operation(summary = "Return a list off all Answers (versioned endpoint)")
     @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
     @Tag(name = "Answer")
     @Version(API_VERSION)
@@ -38,18 +40,27 @@ public class AnswerController {
         return this.answerService.findAll();
     }
 
+    @Operation(summary = "Return a list off all Answers")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Answer")
     @Get
     public List<Answer> getAllV1(){
         LOG.debug("Searching Answer version 1");
         return answerService.findAll();
     }
 
+    @Operation(summary = "Return a list of Answers filtered by Mentorship UUID")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Answer")
     @Get("/{mentorshipUuid}")
     public List<Answer> fetchAnswersByMentorshipUuid(@PathVariable("mentorshipUuid") String mentorshipUuid){
         LOG.debug("Searching Answer By MentorshipUuid ,{}", mentorshipUuid);
         return  this.answerService.fetchByMentorishipUuid(mentorshipUuid);
     }
 
+    @Operation(summary = "Create a new Answer")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Answer")
     @Post(consumes = MediaType.APPLICATION_JSON,
     produces = MediaType.APPLICATION_JSON)
     public Answer create(@Body Answer answer){

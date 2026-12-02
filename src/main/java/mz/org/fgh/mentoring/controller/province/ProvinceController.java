@@ -50,6 +50,8 @@ public class ProvinceController extends BaseController {
     }
 
     @Operation(summary = "List or search provinces (paginated)")
+    @ApiResponse(content = @Content(mediaType = MediaType.APPLICATION_JSON))
+    @Tag(name = "Province")
     @Get
     public HttpResponse<?> listOrSearch(@Nullable @QueryValue("name") String name,
                                         @Nullable Pageable pageable) {
